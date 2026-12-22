@@ -23,11 +23,12 @@ npm test             # type check, then unit, Workers pool, integration and web 
 
 The integration tests include one headless browser check. It uses Playwright's Chromium (`npx playwright install chromium`), or the browser named by `WHITEBOARD_CHROMIUM`.
 
-Two further browser scripts are not part of `npm test`. Run them with `npm run dev` and `vite` both running, and set `CHROMIUM` if needed:
+Three further browser scripts are not part of `npm test`. Run them with `npm run dev` and `vite` both running, and set `CHROMIUM` if needed:
 
 ```sh
 BASE=http://127.0.0.1:5173 node apps/web/e2e/verify.mjs   # tools, touch and layout
 BASE=http://127.0.0.1:5173 node apps/web/e2e/sync.mjs     # two browsers, offline and reconnect
+BASE=http://127.0.0.1:5173 node apps/web/e2e/together.mjs # a laptop and a phone drawing on one board
 ```
 
 ## Deploy
@@ -52,6 +53,12 @@ Worker: routes /api/*, serves everything else as static assets
 ```
 
 `packages/protocol` holds the message and document contract used by both sides.
+
+## Design
+
+The paper is the interface. Its dot grid swells and takes on a person's ink wherever their pointer is, so you see where everyone is without reading a name. A ring passes through the dots when ink lands and when someone first shows up, and fresh ink has a bleed that draws in as it dries. With reduced motion set, the rings, the drying and the gliding are off.
+
+The resting grid is a CSS background. One small canvas paints only the dots being touched and is sized to that patch, so an idle board draws nothing.
 
 ## Tradeoffs
 
@@ -103,6 +110,8 @@ Relay latency from `npm run bench -- --seconds 20` at commit `bb9acfa`, 2026-12-
 | 8 x 4 | 1824 of 1824 | 2.8 / 6.3 / 10 | 1.6 / 4.8 / 9.6 |
 
 Drawing on a full board (657 shapes), headless Chromium at 1440x900 with no GPU assumed, commit `16c1ec0` ([output](bench/results/frames.txt)): panning had a median frame time of 16.7 ms and a p95 of 83.3 ms. So on this machine some frames are slow when panning a full board.
+
+After the front end redesign, same method and machine, commit `50ff0cc` ([output](bench/results/frames-design.txt)): panning had a median of 16.7 ms and a p95 of 100.0 ms, and drawing one long stroke a median of 16.7 ms and a p95 of 16.7 ms. Runs of the old front end on the same day gave a panning p95 between 83 and 183 ms, so the difference is within the noise of this machine.
 
 ## Credits
 
