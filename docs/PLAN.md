@@ -116,6 +116,10 @@ Every write is one Yjs transaction. A drag or an erase gesture previews locally 
 - Board size: client blocks new shapes at 1.5 MiB encoded (delete still works); server closes with `4003` past 2 MiB.
 - 2,000 points per stroke; the client starts a new stroke beyond that.
 
+Where each limit is enforced (checked at review, 2026-12-22):
+- Server and client: connections, message rate, frame sizes, board size (server 2 MiB, client 1.5 MiB).
+- Client only: presence at 10 per second (the server applies only the general 30 per second rate) and 2,000 points per stored stroke. The server checks the point limit on drafts, but does not inspect stored shapes. An over-long stroke from a modified client is stored, counts against the board size, and is skipped by every reader.
+
 After M1, contract changes need a written request, manager approval, and a note in this section.
 
 ### 3.6 Server rules
@@ -124,6 +128,15 @@ After M1, contract changes need a written request, manager approval, and a note 
 - Compact when the log passes a row or byte threshold: write the snapshot in chunks of 1 MiB or less and delete the log, in one transaction.
 - Keep per-socket identity in the socket attachment. Never keep drafts there.
 - Use `new_sqlite_classes` in the Durable Object migration (required on the free plan).
+
+### 3.7 Review notes: behavior in the code that 3.1 to 3.6 do not spell out
+- Drafts for rect, ellipse and arrow carry `[x1, y1, x2, y2]` with `from` 0, and each batch replaces the last.
+- A bad board ID is accepted and closed with `4000`; a wrong or missing Origin gets HTTP 403. `ALLOWED_ORIGINS` adds origins for local development.
+- A storage failure closes the socket with `1011`. The client retries after `4000`, `4002`, `4004` and `1011` with backoff.
+- The client also has `setIdentity`, `reconnect`, `isFull`, `canUndo`, `canRedo` and `whenLoaded`. `offline` can carry `room-full` or `rate-limited`; `readOnly` reasons are `board-full`, `unsupported-version`, `message-too-large` and `bad-board-id`.
+- The client sends at most 20 messages per second (burst 30), under the server limit.
+- Compaction runs at 200 log rows or 256 KiB. An update over 1 MiB goes straight into the chunked snapshot.
+- A board with no connection for 30 days is deleted by alarm.
 
 ## 4. Milestones
 

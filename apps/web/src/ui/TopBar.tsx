@@ -143,7 +143,10 @@ export function TopBar(props: {
   onRetry(): void;
 }) {
   const { tone, text } = describeStatus(props.status, props.localOnly, props.full);
-  const retry = props.status.state === 'offline' || props.status.state === 'readOnly';
+  // Trying again cannot fix an out-of-date page or a broken link, so no button there.
+  const retry =
+    props.status.state === 'offline' ||
+    (props.status.state === 'readOnly' && ['board-full', 'message-too-large'].includes(props.status.reason));
   const shown = props.peers.slice(0, 3);
   return (
     <header className="topbar">

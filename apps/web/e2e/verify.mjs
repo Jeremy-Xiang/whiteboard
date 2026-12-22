@@ -1,6 +1,6 @@
 // Browser checks for the web app.
-// Start `vite` (and, for --sync, the server on :8787), then:
-//   CHROMIUM=/path/to/chromium BASE=http://127.0.0.1:5173 node apps/web/e2e/verify.mjs [--sync]
+// Start the server (`npm run dev`) and `vite` in apps/web, then:
+//   CHROMIUM=/path/to/chromium BASE=http://127.0.0.1:5173 node apps/web/e2e/verify.mjs
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
