@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vitest/config';
 
-// The dev server serves apps/server/dist, so build it first.
-execFileSync('node', ['apps/server/scripts/assets.mjs'], { stdio: 'inherit' });
+// wrangler refuses to start without the assets directory in its config.
+execFileSync('node', ['apps/server/scripts/assets.mjs', '--if-missing'], { stdio: 'inherit' });
 
 export default defineConfig({
   test: {

@@ -36,7 +36,7 @@ export class DevServer {
     // Its own process group, so that stopping it also stops workerd and nothing else.
     this.child = spawn(
       process.execPath,
-      [wrangler, 'dev', '--ip', '127.0.0.1', '--port', String(this.port), '--persist-to', this.persistDir,
+      [wrangler, 'dev', '--ip', '127.0.0.1', '--port', String(this.port), '--persist-to', this.persistDir, '--assets', 'placeholder',
         '--inspector-port', String(await freePort()), '--show-interactive-dev-session=false'],
       {
         cwd: serverDir,

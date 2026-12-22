@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/assets.mjs",
-    "test": "node scripts/assets.mjs && CLOUDFLARE_CF_FETCH_ENABLED=false WRANGLER_SEND_METRICS=false vitest run"
+    "test": "node scripts/assets.mjs --if-missing && CLOUDFLARE_CF_FETCH_ENABLED=false WRANGLER_SEND_METRICS=false vitest run"
   },
   "dependencies": {
     "@whiteboard/protocol": "0.1.0",
