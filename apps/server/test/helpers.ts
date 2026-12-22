@@ -26,6 +26,7 @@ export class RawClient {
   readonly doc = new Y.Doc();
   readonly messages: ServerMessage[] = [];
   updates = 0;
+  pongs = 0;
   closed: number | null = null;
   private synced = false;
 
@@ -33,6 +34,10 @@ export class RawClient {
     ws.binaryType = 'arraybuffer';
     ws.accept();
     ws.addEventListener('message', (event) => {
+      if (event.data === 'pong') {
+        this.pongs++;
+        return;
+      }
       if (typeof event.data === 'string') {
         this.messages.push(JSON.parse(event.data));
         return;
