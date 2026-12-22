@@ -1,14 +1,14 @@
 {
   "environment": {
-    "date": "2026-12-22T22:41:38.818Z",
-    "commit": "c2c92299e390c03bfcfb0daae14f01729ff5ce22",
+    "date": "2026-12-22T22:55:07.626Z",
+    "commit": "e04c7a77948706404680a9795bd6ef5a163e3574",
     "uncommittedChanges": false,
     "cpu": "2 x Intel(R) Xeon(R) Processor @ 2.10GHz",
     "ramGiB": 7.8,
     "os": "linux 6.18.44-fc-v4990",
     "node": "v22.23.5",
-    "command": "npm run load -- --seconds 10",
-    "loadAverage1mAtStart": 0.19
+    "command": "npm run load -- --out /tmp/wb-results",
+    "loadAverage1mAtStart": 1.9
   },
   "ramps": [
     {
@@ -21,25 +21,25 @@
           "stroke": {
             "expected": 8,
             "delivered": 8,
-            "p50": 4.7,
-            "p95": 9.8,
-            "p99": 9.8
+            "p50": 4.8,
+            "p95": 13.4,
+            "p99": 13.4
           },
           "cursor": {
             "expected": 198,
             "delivered": 198,
-            "p50": 2.2,
-            "p95": 3.4,
-            "p99": 4.3
+            "p50": 2.3,
+            "p95": 3.5,
+            "p99": 8.7
           },
           "storedStrokes": 8,
           "strokesSent": 8,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 20,
           "unexpectedCloses": 0,
           "cpuCores": {
             "workerd": 0.05,
             "wrangler": 0.01,
-            "generator": 0.04
+            "generator": 0.03
           },
           "generatorLoopDelayP99Ms": 11.1,
           "degraded": []
@@ -51,25 +51,25 @@
           "stroke": {
             "expected": 48,
             "delivered": 48,
-            "p50": 4.2,
-            "p95": 11.8,
-            "p99": 11.8
+            "p50": 3.9,
+            "p95": 8.1,
+            "p99": 8.1
           },
           "cursor": {
-            "expected": 1185,
-            "delivered": 1185,
-            "p50": 2.3,
-            "p95": 3.7,
-            "p99": 6.9
+            "expected": 1188,
+            "delivered": 1188,
+            "p50": 2.1,
+            "p95": 3.6,
+            "p99": 5.9
           },
           "storedStrokes": 16,
           "strokesSent": 16,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 20,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.09,
-            "wrangler": 0.02,
-            "generator": 0.06
+            "workerd": 0.08,
+            "wrangler": 0.01,
+            "generator": 0.05
           },
           "generatorLoopDelayP99Ms": 11,
           "degraded": []
@@ -81,24 +81,24 @@
           "stroke": {
             "expected": 224,
             "delivered": 224,
-            "p50": 3.8,
-            "p95": 6.4,
-            "p99": 6.8
+            "p50": 4,
+            "p95": 10.6,
+            "p99": 19.8
           },
           "cursor": {
             "expected": 5537,
             "delivered": 5537,
-            "p50": 2.1,
+            "p50": 2,
             "p95": 3.5,
-            "p99": 4.8
+            "p99": 6.3
           },
           "storedStrokes": 32,
           "strokesSent": 32,
           "slowestJoinMs": 20,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.15,
-            "wrangler": 0.01,
+            "workerd": 0.14,
+            "wrangler": 0.04,
             "generator": 0.09
           },
           "generatorLoopDelayP99Ms": 11.1,
@@ -111,23 +111,23 @@
           "stroke": {
             "expected": 960,
             "delivered": 960,
-            "p50": 4.6,
-            "p95": 7.3,
-            "p99": 8.5
+            "p50": 4,
+            "p95": 8,
+            "p99": 9.2
           },
           "cursor": {
-            "expected": 23715,
-            "delivered": 23715,
-            "p50": 2.4,
-            "p95": 5.1,
-            "p99": 11.5
+            "expected": 23730,
+            "delivered": 23730,
+            "p50": 2.2,
+            "p95": 4.2,
+            "p99": 8.8
           },
           "storedStrokes": 64,
           "strokesSent": 64,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 41,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.32,
+            "workerd": 0.31,
             "wrangler": 0.01,
             "generator": 0.22
           },
@@ -141,27 +141,27 @@
           "stroke": {
             "expected": 2208,
             "delivered": 2208,
-            "p50": 4.8,
-            "p95": 9,
-            "p99": 10.7
+            "p50": 5.5,
+            "p95": 11.2,
+            "p99": 25.7
           },
           "cursor": {
-            "expected": 54625,
-            "delivered": 54625,
-            "p50": 2.9,
-            "p95": 6.5,
-            "p99": 8.8
+            "expected": 54579,
+            "delivered": 54579,
+            "p50": 3.2,
+            "p95": 7.9,
+            "p99": 13.4
           },
           "storedStrokes": 96,
           "strokesSent": 96,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 25,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.47,
+            "workerd": 0.51,
             "wrangler": 0.01,
-            "generator": 0.35
+            "generator": 0.38
           },
-          "generatorLoopDelayP99Ms": 11.4,
+          "generatorLoopDelayP99Ms": 11.5,
           "degraded": []
         },
         {
@@ -171,27 +171,27 @@
           "stroke": {
             "expected": 3968,
             "delivered": 3968,
-            "p50": 6.4,
-            "p95": 12.3,
-            "p99": 19.1
+            "p50": 6.9,
+            "p95": 14.6,
+            "p99": 18.7
           },
           "cursor": {
-            "expected": 98177,
-            "delivered": 98177,
-            "p50": 3.9,
-            "p95": 9.9,
-            "p99": 16.5
+            "expected": 98022,
+            "delivered": 98022,
+            "p50": 5.1,
+            "p95": 12.5,
+            "p99": 17
           },
           "storedStrokes": 128,
           "strokesSent": 128,
-          "slowestJoinMs": 26,
+          "slowestJoinMs": 41,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.65,
+            "workerd": 0.67,
             "wrangler": 0.01,
-            "generator": 0.49
+            "generator": 0.47
           },
-          "generatorLoopDelayP99Ms": 11.7,
+          "generatorLoopDelayP99Ms": 11.6,
           "degraded": []
         }
       ]
@@ -206,27 +206,27 @@
           "stroke": {
             "expected": 8928,
             "delivered": 8928,
-            "p50": 6.4,
-            "p95": 14.6,
-            "p99": 59.9
+            "p50": 7.6,
+            "p95": 18.8,
+            "p99": 28.2
           },
           "cursor": {
-            "expected": 98177,
-            "delivered": 98177,
-            "p50": 5.1,
-            "p95": 14.7,
-            "p99": 57.4
+            "expected": 98022,
+            "delivered": 98022,
+            "p50": 7,
+            "p95": 19.3,
+            "p99": 27.6
           },
           "storedStrokes": 288,
           "strokesSent": 288,
           "slowestJoinMs": 42,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.69,
+            "workerd": 0.68,
             "wrangler": 0.01,
             "generator": 0.49
           },
-          "generatorLoopDelayP99Ms": 11.5,
+          "generatorLoopDelayP99Ms": 12.2,
           "degraded": []
         },
         {
@@ -236,27 +236,27 @@
           "stroke": {
             "expected": 18848,
             "delivered": 18848,
-            "p50": 5.5,
-            "p95": 15.5,
-            "p99": 22.3
+            "p50": 7,
+            "p95": 36,
+            "p99": 107.7
           },
           "cursor": {
-            "expected": 98115,
-            "delivered": 98115,
-            "p50": 5.4,
-            "p95": 14.9,
-            "p99": 22.1
+            "expected": 97960,
+            "delivered": 97960,
+            "p50": 7.4,
+            "p95": 35,
+            "p99": 110.3
           },
           "storedStrokes": 608,
           "strokesSent": 608,
-          "slowestJoinMs": 41,
+          "slowestJoinMs": 47,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.74,
+            "workerd": 0.75,
             "wrangler": 0.01,
-            "generator": 0.45
+            "generator": 0.48
           },
-          "generatorLoopDelayP99Ms": 11.6,
+          "generatorLoopDelayP99Ms": 12,
           "degraded": []
         },
         {
@@ -264,29 +264,29 @@
           "clients": 32,
           "strokesPerSecond": 4,
           "stroke": {
-            "expected": 38688,
-            "delivered": 38688,
-            "p50": 5.8,
-            "p95": 30.3,
-            "p99": 57.7
+            "expected": 38657,
+            "delivered": 38657,
+            "p50": 8.5,
+            "p95": 29.9,
+            "p99": 51
           },
           "cursor": {
-            "expected": 98084,
-            "delivered": 98084,
-            "p50": 5.9,
-            "p95": 27.8,
-            "p99": 53.3
+            "expected": 98146,
+            "delivered": 98146,
+            "p50": 8.5,
+            "p95": 29.8,
+            "p99": 50.7
           },
-          "storedStrokes": 1248,
-          "strokesSent": 1248,
-          "slowestJoinMs": 60,
+          "storedStrokes": 1247,
+          "strokesSent": 1247,
+          "slowestJoinMs": 80,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.81,
+            "workerd": 0.82,
             "wrangler": 0.01,
-            "generator": 0.46
+            "generator": 0.48
           },
-          "generatorLoopDelayP99Ms": 11.4,
+          "generatorLoopDelayP99Ms": 11.8,
           "degraded": []
         }
       ]
@@ -301,23 +301,23 @@
           "stroke": {
             "expected": 448,
             "delivered": 448,
-            "p50": 4,
-            "p95": 7,
-            "p99": 19.1
+            "p50": 3.6,
+            "p95": 5.8,
+            "p99": 6.9
           },
           "cursor": {
             "expected": 11081,
             "delivered": 11081,
-            "p50": 2,
-            "p95": 4,
-            "p99": 6
+            "p50": 1.9,
+            "p95": 3.6,
+            "p99": 5.7
           },
           "storedStrokes": 64,
           "strokesSent": 64,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 22,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.28,
+            "workerd": 0.27,
             "wrangler": 0.01,
             "generator": 0.15
           },
@@ -331,27 +331,27 @@
           "stroke": {
             "expected": 896,
             "delivered": 896,
-            "p50": 4.2,
-            "p95": 7.5,
-            "p99": 9.1
+            "p50": 4.9,
+            "p95": 9.3,
+            "p99": 12.7
           },
           "cursor": {
-            "expected": 22155,
-            "delivered": 22155,
-            "p50": 2.8,
-            "p95": 38.8,
-            "p99": 347
+            "expected": 22141,
+            "delivered": 22141,
+            "p50": 2.7,
+            "p95": 6.4,
+            "p99": 10.9
           },
           "storedStrokes": 128,
           "strokesSent": 128,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 23,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.47,
+            "workerd": 0.51,
             "wrangler": 0.01,
-            "generator": 0.25
+            "generator": 0.26
           },
-          "generatorLoopDelayP99Ms": 11.3,
+          "generatorLoopDelayP99Ms": 11.2,
           "degraded": []
         },
         {
@@ -361,27 +361,27 @@
           "stroke": {
             "expected": 1792,
             "delivered": 1792,
-            "p50": 9.1,
-            "p95": 27.9,
-            "p99": 39
+            "p50": 6.8,
+            "p95": 15.4,
+            "p99": 26.5
           },
           "cursor": {
-            "expected": 44289,
-            "delivered": 44289,
-            "p50": 7.9,
-            "p95": 37.4,
-            "p99": 51.8
+            "expected": 44268,
+            "delivered": 44268,
+            "p50": 5.8,
+            "p95": 14.7,
+            "p99": 21.1
           },
           "storedStrokes": 256,
           "strokesSent": 256,
-          "slowestJoinMs": 21,
+          "slowestJoinMs": 42,
           "unexpectedCloses": 0,
           "cpuCores": {
-            "workerd": 0.68,
-            "wrangler": 0.02,
-            "generator": 0.38
+            "workerd": 0.65,
+            "wrangler": 0.01,
+            "generator": 0.4
           },
-          "generatorLoopDelayP99Ms": 12.1,
+          "generatorLoopDelayP99Ms": 11.6,
           "degraded": []
         },
         {
@@ -390,32 +390,35 @@
           "strokesPerSecond": 0.5,
           "stroke": {
             "expected": 3584,
-            "delivered": 3584,
-            "p50": 3355.5,
-            "p95": 6048.1,
-            "p99": 6556.5
+            "delivered": 3514,
+            "p50": 3620.3,
+            "p95": 6537.7,
+            "p99": 7140.4
           },
           "cursor": {
-            "expected": 88431,
-            "delivered": 70980,
-            "p50": 2497.7,
-            "p95": 6048.2,
-            "p99": 6544.2
+            "expected": 88361,
+            "delivered": 87920,
+            "p50": 2359.2,
+            "p95": 6493.4,
+            "p99": 7081
           },
-          "storedStrokes": 512,
+          "storedStrokes": 505,
           "strokesSent": 512,
-          "slowestJoinMs": 43,
-          "unexpectedCloses": 0,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 11,
           "cpuCores": {
-            "workerd": 0.75,
+            "workerd": 0.76,
             "wrangler": 0.01,
-            "generator": 0.32
+            "generator": 0.33
           },
-          "generatorLoopDelayP99Ms": 11.9,
+          "generatorLoopDelayP99Ms": 13.3,
           "degraded": [
             "slow strokes",
             "slow cursors",
-            "lost cursor deliveries"
+            "lost stroke deliveries",
+            "lost cursor deliveries",
+            "strokes missing for a late joiner",
+            "unexpected closes"
           ]
         }
       ]

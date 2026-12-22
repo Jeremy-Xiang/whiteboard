@@ -1,0 +1,423 @@
+{
+  "environment": {
+    "date": "2026-12-22T22:57:59.006Z",
+    "commit": "e04c7a77948706404680a9795bd6ef5a163e3574",
+    "uncommittedChanges": false,
+    "cpu": "2 x Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "ramGiB": 7.8,
+    "os": "linux 6.18.44-fc-v4990",
+    "node": "v22.23.5",
+    "command": "npm run load -- --name load-repeat --out /tmp/wb-results",
+    "loadAverage1mAtStart": 1.28
+  },
+  "ramps": [
+    {
+      "name": "One room, more people",
+      "results": [
+        {
+          "rooms": 1,
+          "clients": 2,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 8,
+            "delivered": 8,
+            "p50": 5.3,
+            "p95": 11.4,
+            "p99": 11.4
+          },
+          "cursor": {
+            "expected": 198,
+            "delivered": 198,
+            "p50": 2.2,
+            "p95": 3.2,
+            "p99": 4.2
+          },
+          "storedStrokes": 8,
+          "strokesSent": 8,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.05,
+            "wrangler": 0.01,
+            "generator": 0.03
+          },
+          "generatorLoopDelayP99Ms": 11,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 4,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 48,
+            "delivered": 48,
+            "p50": 4.3,
+            "p95": 8.8,
+            "p99": 9.9
+          },
+          "cursor": {
+            "expected": 1188,
+            "delivered": 1188,
+            "p50": 2.2,
+            "p95": 3.6,
+            "p99": 6.4
+          },
+          "storedStrokes": 16,
+          "strokesSent": 16,
+          "slowestJoinMs": 20,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.08,
+            "wrangler": 0.01,
+            "generator": 0.06
+          },
+          "generatorLoopDelayP99Ms": 11,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 224,
+            "delivered": 224,
+            "p50": 3.9,
+            "p95": 6.3,
+            "p99": 8.5
+          },
+          "cursor": {
+            "expected": 5537,
+            "delivered": 5537,
+            "p50": 2.1,
+            "p95": 3.2,
+            "p99": 4.6
+          },
+          "storedStrokes": 32,
+          "strokesSent": 32,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.15,
+            "wrangler": 0.01,
+            "generator": 0.09
+          },
+          "generatorLoopDelayP99Ms": 11.1,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 16,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 960,
+            "delivered": 960,
+            "p50": 3.9,
+            "p95": 7.4,
+            "p99": 10.7
+          },
+          "cursor": {
+            "expected": 23745,
+            "delivered": 23745,
+            "p50": 2.3,
+            "p95": 5.2,
+            "p99": 15.5
+          },
+          "storedStrokes": 64,
+          "strokesSent": 64,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.3,
+            "wrangler": 0.01,
+            "generator": 0.21
+          },
+          "generatorLoopDelayP99Ms": 11.5,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 24,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 2208,
+            "delivered": 2208,
+            "p50": 4.9,
+            "p95": 10.9,
+            "p99": 13.8
+          },
+          "cursor": {
+            "expected": 54556,
+            "delivered": 54556,
+            "p50": 3,
+            "p95": 7,
+            "p99": 10.1
+          },
+          "storedStrokes": 96,
+          "strokesSent": 96,
+          "slowestJoinMs": 40,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.49,
+            "wrangler": 0.01,
+            "generator": 0.37
+          },
+          "generatorLoopDelayP99Ms": 11.6,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 32,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 3968,
+            "delivered": 3968,
+            "p50": 8.6,
+            "p95": 16.2,
+            "p99": 20.2
+          },
+          "cursor": {
+            "expected": 98022,
+            "delivered": 98022,
+            "p50": 5.5,
+            "p95": 14.4,
+            "p99": 19.5
+          },
+          "storedStrokes": 128,
+          "strokesSent": 128,
+          "slowestJoinMs": 23,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.67,
+            "wrangler": 0.01,
+            "generator": 0.5
+          },
+          "generatorLoopDelayP99Ms": 12,
+          "degraded": []
+        }
+      ]
+    },
+    {
+      "name": "One full room, more drawing",
+      "results": [
+        {
+          "rooms": 1,
+          "clients": 32,
+          "strokesPerSecond": 1,
+          "stroke": {
+            "expected": 8928,
+            "delivered": 8928,
+            "p50": 6.8,
+            "p95": 15.3,
+            "p99": 21.1
+          },
+          "cursor": {
+            "expected": 98084,
+            "delivered": 98084,
+            "p50": 5.5,
+            "p95": 15.6,
+            "p99": 22.1
+          },
+          "storedStrokes": 288,
+          "strokesSent": 288,
+          "slowestJoinMs": 41,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.7,
+            "wrangler": 0.01,
+            "generator": 0.5
+          },
+          "generatorLoopDelayP99Ms": 12.2,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 32,
+          "strokesPerSecond": 2,
+          "stroke": {
+            "expected": 18848,
+            "delivered": 18848,
+            "p50": 5.5,
+            "p95": 15.8,
+            "p99": 30.8
+          },
+          "cursor": {
+            "expected": 98053,
+            "delivered": 98053,
+            "p50": 5.2,
+            "p95": 16,
+            "p99": 26
+          },
+          "storedStrokes": 608,
+          "strokesSent": 608,
+          "slowestJoinMs": 44,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.74,
+            "wrangler": 0.01,
+            "generator": 0.46
+          },
+          "generatorLoopDelayP99Ms": 11.8,
+          "degraded": []
+        },
+        {
+          "rooms": 1,
+          "clients": 32,
+          "strokesPerSecond": 4,
+          "stroke": {
+            "expected": 38688,
+            "delivered": 38688,
+            "p50": 8.2,
+            "p95": 46.2,
+            "p99": 62.2
+          },
+          "cursor": {
+            "expected": 98146,
+            "delivered": 98146,
+            "p50": 8.2,
+            "p95": 46.4,
+            "p99": 66.6
+          },
+          "storedStrokes": 1248,
+          "strokesSent": 1248,
+          "slowestJoinMs": 73,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.8,
+            "wrangler": 0.01,
+            "generator": 0.47
+          },
+          "generatorLoopDelayP99Ms": 11.5,
+          "degraded": []
+        }
+      ]
+    },
+    {
+      "name": "More rooms of 8",
+      "results": [
+        {
+          "rooms": 2,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 448,
+            "delivered": 448,
+            "p50": 3.6,
+            "p95": 5.8,
+            "p99": 8.2
+          },
+          "cursor": {
+            "expected": 11074,
+            "delivered": 11074,
+            "p50": 2,
+            "p95": 3.8,
+            "p99": 5.5
+          },
+          "storedStrokes": 64,
+          "strokesSent": 64,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.25,
+            "wrangler": 0.01,
+            "generator": 0.13
+          },
+          "generatorLoopDelayP99Ms": 11.1,
+          "degraded": []
+        },
+        {
+          "rooms": 4,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 896,
+            "delivered": 896,
+            "p50": 4.3,
+            "p95": 8,
+            "p99": 10
+          },
+          "cursor": {
+            "expected": 22141,
+            "delivered": 22141,
+            "p50": 2.4,
+            "p95": 5.3,
+            "p99": 7.3
+          },
+          "storedStrokes": 128,
+          "strokesSent": 128,
+          "slowestJoinMs": 22,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.49,
+            "wrangler": 0.01,
+            "generator": 0.26
+          },
+          "generatorLoopDelayP99Ms": 11.1,
+          "degraded": []
+        },
+        {
+          "rooms": 8,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 1792,
+            "delivered": 1792,
+            "p50": 6.1,
+            "p95": 15.6,
+            "p99": 31.4
+          },
+          "cursor": {
+            "expected": 44303,
+            "delivered": 44303,
+            "p50": 4.4,
+            "p95": 13,
+            "p99": 31
+          },
+          "storedStrokes": 256,
+          "strokesSent": 256,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.69,
+            "wrangler": 0.01,
+            "generator": 0.39
+          },
+          "generatorLoopDelayP99Ms": 11.5,
+          "degraded": []
+        },
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 3584,
+            "delivered": 3584,
+            "p50": 1556.2,
+            "p95": 4649.3,
+            "p99": 4946.8
+          },
+          "cursor": {
+            "expected": 88557,
+            "delivered": 88557,
+            "p50": 1462.8,
+            "p95": 4422.5,
+            "p99": 4893.5
+          },
+          "storedStrokes": 512,
+          "strokesSent": 512,
+          "slowestJoinMs": 41,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.78,
+            "wrangler": 0.01,
+            "generator": 0.36
+          },
+          "generatorLoopDelayP99Ms": 11.7,
+          "degraded": [
+            "slow strokes",
+            "slow cursors"
+          ]
+        }
+      ]
+    }
+  ]
+}

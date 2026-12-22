@@ -1,0 +1,154 @@
+{
+  "environment": {
+    "date": "2026-12-22T23:01:45.100Z",
+    "commit": "cc7b3c8a51d9573f4a0681f1e3b789ed32d757ea",
+    "uncommittedChanges": true,
+    "cpu": "2 x Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "ramGiB": 7.8,
+    "os": "linux 6.18.44-fc-v4990",
+    "node": "v22.23.5",
+    "command": "npm run load -- --only 16x8x0.5,16x8x0.5,12x8x0.5,16x8x0.02 --name load-main --out /tmp/wb-results",
+    "loadAverage1mAtStart": 1.98
+  },
+  "ramps": [
+    {
+      "name": "Chosen steps",
+      "results": [
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 3584,
+            "delivered": 3584,
+            "p50": 886.2,
+            "p95": 3080.4,
+            "p99": 3190.7
+          },
+          "cursor": {
+            "expected": 88557,
+            "delivered": 88557,
+            "p50": 400.1,
+            "p95": 2632.8,
+            "p99": 3102.9
+          },
+          "storedStrokes": 512,
+          "strokesSent": 512,
+          "slowestJoinMs": 22,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.8,
+            "wrangler": 0.01,
+            "generator": 0.36
+          },
+          "generatorLoopDelayP99Ms": 12.1,
+          "degraded": [
+            "slow strokes",
+            "slow cursors"
+          ]
+        },
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 3584,
+            "delivered": 3563,
+            "p50": 3106.7,
+            "p95": 6963.4,
+            "p99": 7570
+          },
+          "cursor": {
+            "expected": 88515,
+            "delivered": 88102,
+            "p50": 2456.7,
+            "p95": 6792.7,
+            "p99": 7370.5
+          },
+          "storedStrokes": 512,
+          "strokesSent": 512,
+          "slowestJoinMs": 25,
+          "unexpectedCloses": 7,
+          "cpuCores": {
+            "workerd": 0.77,
+            "wrangler": 0.01,
+            "generator": 0.35
+          },
+          "generatorLoopDelayP99Ms": 12.3,
+          "degraded": [
+            "slow strokes",
+            "slow cursors",
+            "lost stroke deliveries",
+            "lost cursor deliveries",
+            "unexpected closes"
+          ]
+        },
+        {
+          "rooms": 12,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 2688,
+            "delivered": 2688,
+            "p50": 930.6,
+            "p95": 1630.4,
+            "p99": 1869.3
+          },
+          "cursor": {
+            "expected": 66346,
+            "delivered": 66346,
+            "p50": 555.2,
+            "p95": 1968.4,
+            "p99": 2316.2
+          },
+          "storedStrokes": 384,
+          "strokesSent": 384,
+          "slowestJoinMs": 23,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.77,
+            "wrangler": 0.01,
+            "generator": 0.34
+          },
+          "generatorLoopDelayP99Ms": 11.8,
+          "degraded": [
+            "slow strokes",
+            "slow cursors"
+          ]
+        },
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.02,
+          "stroke": {
+            "expected": 0,
+            "delivered": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "cursor": {
+            "expected": 88585,
+            "delivered": 88585,
+            "p50": 1878.2,
+            "p95": 5424.8,
+            "p99": 6006.5
+          },
+          "storedStrokes": 0,
+          "strokesSent": 0,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.8,
+            "wrangler": 0.01,
+            "generator": 0.33
+          },
+          "generatorLoopDelayP99Ms": 11.2,
+          "degraded": [
+            "slow cursors"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -116,6 +116,8 @@ Drawing on a full board (657 shapes), headless Chromium at 1440x900 with no GPU 
 
 After the front end redesign, same method and machine, commit `50ff0cc` ([output](bench/results/frames-design.txt)): panning had a median of 16.7 ms and a p95 of 100.0 ms, and drawing one long stroke a median of 16.7 ms and a p95 of 16.7 ms. Runs of the old front end on the same day gave a panning p95 between 83 and 183 ms, so the difference is within the noise of this machine.
 
+The load ramp (`npm run load`) and what it found are in [docs/SCALING.md](docs/SCALING.md).
+
 ## Credits
 
 [Yjs](https://github.com/yjs/yjs) for merging, [perfect-freehand](https://github.com/steveruizok/perfect-freehand) for stroke shapes, and the [Shantell Sans](apps/web/src/fonts/LICENSE-ShantellSans.txt) font.
