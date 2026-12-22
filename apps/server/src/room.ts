@@ -1,6 +1,7 @@
 import {
   CLOSE,
   LIMITS,
+  SHAPES_KEY,
   SYNC_STEP1,
   SizeMeter,
   decodeSyncFrame,
@@ -29,6 +30,36 @@ interface Attachment {
   gone?: boolean;
 }
 
+interface Bucket {
+  tokens: number;
+  at: number;
+}
+
+const newBucket = (tokens: number): Bucket => ({ tokens, at: Date.now() });
+
+/** Token bucket: refills at `perSecond`, holds at most `burst`. */
+function take(bucket: Bucket, perSecond: number, burst: number): boolean {
+  const now = Date.now();
+  bucket.tokens = Math.min(burst, bucket.tokens + ((now - bucket.at) / 1000) * perSecond);
+  bucket.at = now;
+  if (bucket.tokens < 1) return false;
+  bucket.tokens -= 1;
+  return true;
+}
+
+const newBuckets = () => ({
+  messages: newBucket(LIMITS.serverBurst),
+  presence: newBucket(LIMITS.serverPresenceBurst),
+  stateRequests: newBucket(LIMITS.serverStateRequestBurst),
+});
+
+/** True if a stored value is a shape with more points than one stroke may hold. */
+function tooManyPoints(shape: unknown): boolean {
+  if (!(shape instanceof Y.Map)) return false;
+  const points: unknown = shape.get('points');
+  return Array.isArray(points) && points.length > LIMITS.maxStrokePoints * 3;
+}
+
 const CHUNK_BYTES = 1024 * 1024;
 const IDLE_MS = 30 * 24 * 60 * 60 * 1000;
 const OPEN = 1;
@@ -51,7 +82,9 @@ export class BoardRoom extends DurableObject<Env> {
   private loaded: { doc: Y.Doc; meter: SizeMeter } | null = null;
   private logRows = 0;
   private logBytes = 0;
-  private readonly buckets = new WeakMap<WebSocket, { tokens: number; at: number }>();
+  private readonly buckets = new WeakMap<WebSocket, ReturnType<typeof newBuckets>>();
+  /** IDs of shapes changed by the update being applied. */
+  private readonly touched = new Set<string>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -83,6 +116,13 @@ export class BoardRoom extends DurableObject<Env> {
       this.logRows++;
       this.logBytes += row.data.byteLength;
     }
+    // Watched only from here on: stored boards are never rewritten on load.
+    doc.getMap(SHAPES_KEY).observeDeep((events) => {
+      for (const event of events) {
+        if (event.path.length) this.touched.add(String(event.path[0]));
+        else for (const key of event.changes.keys.keys()) this.touched.add(key);
+      }
+    });
     return (this.loaded = { doc, meter: new SizeMeter(doc) });
   }
 
@@ -146,7 +186,10 @@ export class BoardRoom extends DurableObject<Env> {
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const attachment = attachmentOf(ws);
     if (!attachment || attachment.gone) return;
-    if (!this.takeToken(ws)) return this.drop(ws, CLOSE.rateLimited);
+    const buckets = this.bucketsFor(ws);
+    if (!take(buckets.messages, LIMITS.serverMessagesPerSecond, LIMITS.serverBurst)) {
+      return this.drop(ws, CLOSE.rateLimited);
+    }
 
     if (typeof message === 'string') return this.onText(ws, attachment, message);
 
@@ -155,6 +198,10 @@ export class BoardRoom extends DurableObject<Env> {
     if (!frame) return this.drop(ws, CLOSE.badMessage);
 
     if (frame.type === SYNC_STEP1) {
+      // A read, so closing here cannot lose or desync anything.
+      if (!take(buckets.stateRequests, LIMITS.serverStateRequestsPerSecond, LIMITS.serverStateRequestBurst)) {
+        return this.drop(ws, CLOSE.rateLimited);
+      }
       let reply: Uint8Array;
       try {
         reply = encodeStep2(this.load().doc, frame.payload);
@@ -181,12 +228,16 @@ export class BoardRoom extends DurableObject<Env> {
     if (!message) return this.drop(ws, CLOSE.badMessage);
 
     if (message.t === 'hello') {
+      // Peers resend their whole draft on a join, so do not repeat one that changes nothing.
+      if (attachment.name === message.name && attachment.color === message.color) return;
       attachment.name = message.name;
       attachment.color = message.color;
       ws.serializeAttachment(attachment);
       this.broadcast(ws, encodeMessage({ t: 'peer-join', peerId: attachment.peerId, name: message.name, color: message.color }));
     } else if (attachment.name) {
-      // Presence is relayed and never stored.
+      // Presence is relayed and never stored, so dropping one cannot desync a document.
+      const buckets = this.bucketsFor(ws);
+      if (!take(buckets.presence, LIMITS.serverPresencePerSecond, LIMITS.serverPresenceBurst)) return;
       this.broadcast(ws, encodeMessage({ ...message, peerId: attachment.peerId }));
     }
   }
@@ -214,6 +265,8 @@ export class BoardRoom extends DurableObject<Env> {
       }
     }
 
+    const before = Y.encodeStateVector(doc);
+    this.touched.clear();
     let change: Uint8Array | null = null;
     const capture = (u: Uint8Array) => (change = u);
     doc.on('update', capture);
@@ -232,30 +285,33 @@ export class BoardRoom extends DurableObject<Env> {
       return CLOSE.badMessage;
     }
 
-    const stored = change as Uint8Array | null;
+    let stored = change as Uint8Array | null;
     if (!stored) return null;
+
+    // Over-long strokes are removed, not refused. Refusing would leave the sender's
+    // copy different for good, and it would resend the change on every reconnect.
+    // A delete is an ordinary CRDT change that every copy, the sender's too, applies.
+    const shapes = doc.getMap(SHAPES_KEY);
+    const oversized = [...this.touched].filter((id) => tooManyPoints(shapes.get(id)));
+    if (oversized.length) {
+      doc.transact(() => oversized.forEach((id) => shapes.delete(id)));
+      // Re-encoded after the delete, so the removed points are neither stored nor relayed.
+      stored = Y.encodeStateAsUpdate(doc, before);
+    }
     try {
       this.persist(stored);
     } catch {
       this.unload();
       return 1011;
     }
-    this.broadcast(sender, encodeUpdate(stored));
+    this.broadcast(oversized.length ? null : sender, encodeUpdate(stored));
     return null;
   }
 
-  private takeToken(ws: WebSocket): boolean {
-    const now = Date.now();
-    const bucket = this.buckets.get(ws) ?? { tokens: LIMITS.serverBurst, at: now };
-    bucket.tokens = Math.min(
-      LIMITS.serverBurst,
-      bucket.tokens + ((now - bucket.at) / 1000) * LIMITS.serverMessagesPerSecond,
-    );
-    bucket.at = now;
-    this.buckets.set(ws, bucket);
-    if (bucket.tokens < 1) return false;
-    bucket.tokens -= 1;
-    return true;
+  private bucketsFor(ws: WebSocket): ReturnType<typeof newBuckets> {
+    let buckets = this.buckets.get(ws);
+    if (!buckets) this.buckets.set(ws, (buckets = newBuckets()));
+    return buckets;
   }
 
   private openSockets(): WebSocket[] {
@@ -266,7 +322,7 @@ export class BoardRoom extends DurableObject<Env> {
     ws.send(encodeMessage(message));
   }
 
-  private broadcast(from: WebSocket, data: string | Uint8Array): void {
+  private broadcast(from: WebSocket | null, data: string | Uint8Array): void {
     for (const ws of this.openSockets()) {
       if (ws === from) continue;
       try {

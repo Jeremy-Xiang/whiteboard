@@ -22,6 +22,12 @@ export const LIMITS = {
   presencePerSecond: 10,
   serverMessagesPerSecond: 30,
   serverBurst: 60,
+  /** Cursor and draft frames relayed per socket. Extra ones are dropped, not punished. */
+  serverPresencePerSecond: 15,
+  serverPresenceBurst: 30,
+  /** Sync step 1 per socket. Each reply can be the whole board; a client needs one. */
+  serverStateRequestBurst: 4,
+  serverStateRequestsPerSecond: 0.1,
   maxTextBytes: 16 * 1024,
   maxBinaryBytes: 3 * 1024 * 1024,
   /** Clients stop adding shapes at this encoded document size. */

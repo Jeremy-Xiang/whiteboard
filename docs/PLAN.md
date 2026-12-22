@@ -118,7 +118,7 @@ Every write is one Yjs transaction. A drag or an erase gesture previews locally 
 
 Where each limit is enforced (checked at review, 2026-12-22):
 - Server and client: connections, message rate, frame sizes, board size (server 2 MiB, client 1.5 MiB).
-- Client only: presence at 10 per second (the server applies only the general 30 per second rate) and 2,000 points per stored stroke. The server checks the point limit on drafts, but does not inspect stored shapes. An over-long stroke from a modified client is stored, counts against the board size, and is skipped by every reader.
+- Server: presence is relayed at most 15 per second per socket (burst 30) and the rest dropped. A stored stroke over 2,000 points is removed by an ordinary delete, sent to every client including its author.
 
 After M1, contract changes need a written request, manager approval, and a note in this section.
 

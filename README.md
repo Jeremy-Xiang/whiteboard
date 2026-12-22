@@ -86,8 +86,11 @@ These are design choices, not measurements.
 | Messages per socket | 30 per second, burst 60 | server |
 | Binary and text frames | 3 MiB and 16 KiB | server |
 | Board size | new shapes stop at 1.5 MiB, growth is refused past 2 MiB | client, then server |
-| Cursor and draft updates | 10 per second | client only |
-| Points per stroke | 2,000, then a new stroke starts | client only for stored strokes |
+| Cursor and draft updates | 10 per second sent, 15 per second (burst 30) relayed | client, then server, which drops the extra |
+| Requests for the whole board | burst 4, then one per 10 seconds, per socket | server |
+| Points per stroke | 2,000, then a new stroke starts | client splits; server removes a longer one |
+
+What breaks first under load, and what is still open, is in [docs/SCALING.md](docs/SCALING.md).
 
 ## Privacy
 
