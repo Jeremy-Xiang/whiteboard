@@ -2,6 +2,8 @@
  * Steps up clients and rooms against a local `wrangler dev` until something degrades.
  * Server and load generator share one machine: local loopback, not edge latency.
  * Usage: npm run load -- [--seconds 10] [--out bench/results]
+ *        --only 16x8x0.5,16x8x0.02 runs just those rooms x clients x strokes/s steps.
+ *        --name load sets the output file name.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +17,12 @@ import { SYNC_STEP2, decodeSyncFrame, encodeStep1, encodeUpdate, newBoardId } fr
 import { DevServer } from '../tests/integration/server';
 
 const { values: args } = parseArgs({
-  options: { seconds: { type: 'string', default: '10' }, out: { type: 'string', default: 'bench/results' } },
+  options: {
+    seconds: { type: 'string', default: '10' },
+    out: { type: 'string', default: 'bench/results' },
+    name: { type: 'string', default: 'load' },
+    only: { type: 'string' },
+  },
 });
 const seconds = Number(args.seconds);
 
@@ -233,20 +240,24 @@ const environment = {
   ramGiB: +(totalmem() / 1024 ** 3).toFixed(1),
   os: `${process.platform} ${release()}`,
   node: process.version,
-  command: `npm run load -- --seconds ${seconds}`,
+  command: `npm run load -- ${process.argv.slice(2).join(' ') || `--seconds ${seconds}`}`,
   loadAverage1mAtStart: +loadavg()[0]!.toFixed(2),
 };
 
 type Result = Awaited<ReturnType<typeof runStep>>;
 const ramps: { name: string; results: Result[] }[] = [];
-for (const { name, steps } of RAMPS) {
+const chosen = args.only?.split(',').map((s) => {
+  const [rooms, clients, strokesPerSecond] = s.split('x').map(Number) as [number, number, number];
+  return { rooms, clients, strokesPerSecond };
+});
+for (const { name, steps } of chosen ? [{ name: 'Chosen steps', steps: chosen }] : RAMPS) {
   const results: Result[] = [];
   ramps.push({ name, results });
   for (const step of steps) {
     const result = await runStep(step);
     results.push(result);
     console.log(JSON.stringify(result));
-    if (result.degraded.length) break;
+    if (result.degraded.length && !chosen) break;
   }
 }
 
@@ -261,7 +272,7 @@ ${results
 
 mkdirSync(args.out, { recursive: true });
 writeFileSync(
-  join(args.out, 'load.md'),
+  join(args.out, `${args.name}.md`),
   `# Load ramp (local loopback, not edge latency)
 
 The server (\`wrangler dev\`) and every client ran on one machine and shared its CPU.
@@ -272,11 +283,11 @@ All local rooms run in one server process, which is not how Cloudflare runs them
 ${Object.entries(environment).map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
 
 Each client sent ${CURSOR_HZ} cursor moves a second and drew ${STROKE_POINTS}-point strokes at the rate shown, for ${seconds} s.
-A step is degraded if either p95 passes ${SLOW_MS} ms, a delivery is missing, or a socket closes. Each ramp stops at its first degraded step.
+A step is degraded if either p95 passes ${SLOW_MS} ms, a delivery is missing, or a socket closes.${chosen ? '' : ' Each ramp stops at its first degraded step.'}
 
 ${ramps.map((r) => `## ${r.name}\n\n${table(r.results)}`).join('\n\n')}
 `,
 );
-writeFileSync(join(args.out, 'load.json'), JSON.stringify({ environment, ramps }, null, 2) + '\n');
-console.log(`wrote ${args.out}/load.md`);
+writeFileSync(join(args.out, `${args.name}.json`), JSON.stringify({ environment, ramps }, null, 2) + '\n');
+console.log(`wrote ${args.out}/${args.name}.md`);
 process.exit(0);
