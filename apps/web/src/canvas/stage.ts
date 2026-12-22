@@ -1,8 +1,9 @@
 import type { Board, LocalDraft } from '@whiteboard/client';
 import { LIMITS, randomId, type Color, type Shape, type StrokeSize, type Vec2 } from '@whiteboard/client';
-import type { Theme } from '../theme';
+import { INK, type Theme } from '../theme';
 import { bounds, constrain, draftToShape, hits, pick, toBoard, toScreen, zoomAt, type Box, type Camera } from './geometry';
-import { drawCursor, drawDraft, drawShape } from './render';
+import { dotGap, Field, type Bloom } from './field';
+import { drawCursor, drawDraft, drawShape, drawWet } from './render';
 
 export type Tool = 'select' | 'pen' | 'rect' | 'ellipse' | 'arrow' | 'eraser';
 
@@ -25,6 +26,9 @@ type Action =
   | { type: 'pan'; pointer: number; last: Vec2 }
   | { type: 'pinch'; ids: [number, number] };
 
+/** How long fresh ink stays wet. */
+const DRY_MS = 1100;
+
 /** The canvas: camera, pointer gestures and drawing. React only hosts it. */
 export class Stage {
   camera: Camera = { x: 0, y: 0, zoom: 1 };
@@ -44,12 +48,20 @@ export class Stage {
   private dirtyBase = true;
   private frame = 0;
   private readonly cleanup: (() => void)[] = [];
+  private readonly canvases: HTMLCanvasElement[];
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Time spent in the last full redraw, for the performance script. */
   lastDrawMs = 0;
+  private readonly field: Field;
+  /** Shapes whose ink is still drying, by ID, with the time they landed. */
+  private wet = new Map<string, number>();
+  private known: Set<string>;
+  /** Peers who have not yet shown where they are; they ripple in once they do. */
+  private arrived = new Set<string>();
 
   constructor(
     private readonly host: HTMLElement,
+    fieldCanvas: HTMLCanvasElement,
     private readonly base: HTMLCanvasElement,
     private readonly top: HTMLCanvasElement,
     private readonly board: Board,
@@ -57,6 +69,9 @@ export class Stage {
     private readonly events: StageEvents,
   ) {
     this.settings = settings;
+    this.field = new Field(fieldCanvas);
+    this.canvases = [base, top];
+    this.known = new Set(board.getShapes().map((s) => s.id));
     const listen = <K extends keyof HTMLElementEventMap>(
       target: HTMLElement | Window,
       type: K,
@@ -89,6 +104,7 @@ export class Stage {
       board.subscribe(() => {
         if (this.selected && !this.shape(this.selected)) this.selected = null;
         this.frameOnce();
+        this.landed();
         this.invalidate(true);
       }),
       board.subscribePeers(() => this.invalidate()),
@@ -175,6 +191,26 @@ export class Stage {
     this.invalidate(true);
   }
 
+  /** New ink ripples the paper and stays wet for a moment. A whole board loading at once does neither. */
+  private landed(): void {
+    const shapes = this.board.getShapes();
+    const fresh = shapes.filter((s) => !this.known.has(s.id));
+    this.known = new Set(shapes.map((s) => s.id));
+    if (this.reducedMotion || !fresh.length || fresh.length > 6) return;
+    const now = performance.now();
+    for (const shape of fresh) {
+      this.wet.set(shape.id, now);
+      let at: Vec2;
+      if ('dim' in shape) at = [shape.pos[0] + shape.dim[0] / 2, shape.pos[1] + shape.dim[1] / 2];
+      else {
+        const p = shape.points;
+        const step = shape.kind === 'stroke' ? 3 : 2;
+        at = [shape.pos[0] + p[p.length - step]!, shape.pos[1] + p[p.length - step + 1]!];
+      }
+      this.field.ripple(at, INK[this.settings.theme][shape.color]);
+    }
+  }
+
   private shape(id: string): Shape | undefined {
     return this.board.getShapes().find((s) => s.id === id);
   }
@@ -197,6 +233,7 @@ export class Stage {
   private setCursor(cursor: Vec2 | null): void {
     this.cursor = cursor;
     this.publish();
+    this.invalidate();
   }
 
   private publish(): void {
@@ -284,6 +321,7 @@ export class Stage {
     }
     if (action && action.pointer !== e.pointerId) return;
     this.cursor = at;
+    if (!action) this.invalidate();
 
     if (action?.type === 'pan') {
       const [lx, ly] = action.last;
@@ -395,7 +433,7 @@ export class Stage {
     const ratio = window.devicePixelRatio || 1;
     this.width = width;
     this.height = height;
-    for (const canvas of [this.base, this.top]) {
+    for (const canvas of this.canvases) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
     }
@@ -429,8 +467,7 @@ export class Stage {
       const started = performance.now();
       this.dirtyBase = false;
       const { x, y, zoom } = this.camera;
-      let gap = 28 * zoom;
-      while (gap < 18) gap *= 4;
+      const gap = dotGap(zoom);
       this.host.style.backgroundSize = `${gap}px ${gap}px`;
       this.host.style.backgroundPosition = `${-x * zoom - gap / 2}px ${-y * zoom - gap / 2}px`;
       const ctx = this.prepare(this.base);
@@ -448,6 +485,17 @@ export class Stage {
 
     const ctx = this.prepare(this.top);
     const peers = this.board.getPeers();
+    const now = performance.now();
+    let moving = false;
+    if (this.wet.size) {
+      for (const [id, landed] of this.wet) {
+        const age = (now - landed) / DRY_MS;
+        const shape = age < 1 && !(action?.type === 'move' && action.shape.id === id) ? this.shape(id) : undefined;
+        if (!shape) this.wet.delete(id);
+        else drawWet(ctx, shape, theme, (1 - age) ** 2, this.camera.zoom);
+      }
+      moving = this.wet.size > 0;
+    }
     const ids = new Set(peers.some((p) => p.draft) ? shapes.map((s) => s.id) : []);
     for (const peer of peers) if (peer.draft && !ids.has(peer.draft.id)) drawDraft(ctx, peer.draft, theme);
     if (action?.type === 'draw') drawDraft(ctx, action.draft, theme);
@@ -468,7 +516,13 @@ export class Stage {
       ctx.setLineDash([]);
     }
 
-    let moving = false;
+    const blooms: Bloom[] = [];
+    const inks = INK[theme];
+    const { tool } = this.settings;
+    const drawing = action?.type === 'draw';
+    if (this.cursor && (drawing || (!action && (tool === 'pen' || tool === 'rect' || tool === 'ellipse' || tool === 'arrow')))) {
+      blooms.push({ at: toScreen(this.camera, ...this.cursor), color: inks[this.settings.color], reach: drawing ? 132 : 104 });
+    }
     const present = new Set<string>();
     for (const peer of peers) {
       if (!peer.cursor) continue;
@@ -480,9 +534,22 @@ export class Stage {
       y += (peer.cursor[1] - y) * k;
       if (Math.hypot(peer.cursor[0] - x, peer.cursor[1] - y) * this.camera.zoom > 0.5) moving = true;
       this.eased.set(peer.peerId, [x, y]);
-      drawCursor(ctx, toScreen(this.camera, x, y), peer, theme);
+      const at = toScreen(this.camera, x, y);
+      if (!this.arrived.has(peer.peerId)) {
+        // The first time someone shows where they are, the paper carries it outward.
+        this.arrived.add(peer.peerId);
+        if (!this.reducedMotion) this.field.ripple(peer.cursor, inks[peer.color], 460, 1500);
+      }
+      // While they draw, the paper takes the ink in their hand; otherwise their own color.
+      blooms.push({ at, color: inks[peer.draft?.color ?? peer.color], reach: peer.draft ? 150 : 118 });
+      drawCursor(ctx, at, peer, theme);
     }
     for (const id of this.eased.keys()) if (!present.has(id)) this.eased.delete(id);
+    if (this.arrived.size > peers.length) {
+      const here = new Set(peers.map((p) => p.peerId));
+      for (const id of this.arrived) if (!here.has(id)) this.arrived.delete(id);
+    }
+    if (this.field.draw(this.camera, this.width, this.height, blooms, now)) moving = true;
     if (moving) this.invalidate();
   }
 }

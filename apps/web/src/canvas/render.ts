@@ -1,7 +1,7 @@
 import type { LocalDraft, Peer } from '@whiteboard/client';
 import type { PathShape, Shape, Vec2 } from '@whiteboard/protocol';
 import { getStroke } from 'perfect-freehand';
-import { INK, LINE_WIDTH, PEN_WIDTH, type Theme } from '../theme';
+import { INK, LINE_WIDTH, ON_INK, PAPER, PEN_WIDTH, type Theme } from '../theme';
 import { draftToShape } from './geometry';
 
 const paths = new WeakMap<Shape, Path2D>();
@@ -57,12 +57,27 @@ function shapePath(shape: Shape, live: boolean): Path2D {
   return path;
 }
 
-export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, theme: Theme, offset: Vec2 = [0, 0], live = false): void {
-  let path = live ? undefined : paths.get(shape);
-  if (!path) {
-    path = shapePath(shape, live);
-    if (!live) paths.set(shape, path);
+/** Outlines of strokes still being drawn, kept until the next point arrives. */
+const livePaths = new Map<string, { n: number; path: Path2D }>();
+
+function pathOf(shape: Shape, live: boolean): Path2D {
+  if (!live) {
+    let path = paths.get(shape);
+    if (!path) paths.set(shape, (path = shapePath(shape, false)));
+    return path;
   }
+  if (shape.kind !== 'stroke') return shapePath(shape, true);
+  const n = (shape as PathShape).points.length;
+  const kept = livePaths.get(shape.id);
+  if (kept?.n === n) return kept.path;
+  const path = shapePath(shape, true);
+  if (livePaths.size > 64) livePaths.clear();
+  livePaths.set(shape.id, { n, path });
+  return path;
+}
+
+export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, theme: Theme, offset: Vec2 = [0, 0], live = false): void {
+  const path = pathOf(shape, live);
   const x = shape.pos[0] + offset[0];
   const y = shape.pos[1] + offset[1];
   ctx.translate(x, y);
@@ -79,35 +94,52 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, theme: Th
   ctx.translate(-x, -y);
 }
 
+/**
+ * Ink that has just landed is still wet: a soft bleed around it that draws in as it dries.
+ * `wet` runs from 1 (just landed) to 0 (dry).
+ */
+export function drawWet(ctx: CanvasRenderingContext2D, shape: Shape, theme: Theme, wet: number, zoom: number): void {
+  const path = pathOf(shape, false);
+  const base = shape.kind === 'stroke' ? 0 : LINE_WIDTH[shape.size];
+  ctx.save();
+  ctx.translate(shape.pos[0], shape.pos[1]);
+  ctx.strokeStyle = INK[theme][shape.color];
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = 0.22 * wet;
+  ctx.lineWidth = base + (4 + 14 * wet) / zoom;
+  ctx.stroke(path);
+  ctx.globalAlpha = 0.3 * wet;
+  ctx.lineWidth = base + (2 + 5 * wet) / zoom;
+  ctx.stroke(path);
+  ctx.restore();
+}
+
 export function drawDraft(ctx: CanvasRenderingContext2D, draft: LocalDraft, theme: Theme): void {
   if (draft.points.length < 3) return;
   drawShape(ctx, { ...draftToShape(draft), id: draft.id, z: 0 } as Shape, theme, [0, 0], true);
 }
 
-/** A peer's cursor: a marker nib in their ink, with their name. Screen coordinates. */
+/** A peer on the board: a bead of their ink with their name beside it. Screen coordinates. */
 export function drawCursor(ctx: CanvasRenderingContext2D, [x, y]: Vec2, peer: Peer, theme: Theme): void {
   const color = INK[theme][peer.color];
-  const paper = theme === 'light' ? '#ffffff' : '#15201f';
+  const paper = PAPER[theme];
   ctx.save();
   ctx.translate(x, y);
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(15, 6);
-  ctx.lineTo(8, 9);
-  ctx.lineTo(6, 16);
-  ctx.closePath();
+  ctx.arc(0, 0, peer.draft ? 4 : 6, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.strokeStyle = paper;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.stroke();
   ctx.fill();
-  ctx.font = '600 13px "Shantell Sans Variable", system-ui, sans-serif';
-  const width = ctx.measureText(peer.name).width + 16;
+  ctx.font = '650 13px "Shantell Sans Variable", system-ui, sans-serif';
+  const width = ctx.measureText(peer.name).width + 18;
   ctx.beginPath();
-  ctx.roundRect(10, 16, width, 22, [3, 11, 11, 11]);
+  ctx.roundRect(12, 10, width, 24, 12);
   ctx.fill();
-  ctx.fillStyle = paper;
+  ctx.fillStyle = ON_INK[theme];
   ctx.textBaseline = 'middle';
-  ctx.fillText(peer.name, 18, 28);
+  ctx.fillText(peer.name, 21, 22.5);
   ctx.restore();
 }

@@ -11,33 +11,19 @@ export const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: 'eraser', label: 'Eraser', key: 'E' },
 ];
 
-const GLYPHS: Record<Exclude<Tool, 'eraser'>, string> = {
-  select: 'M16 46l0 20 5-5 4 9 4-2-4-8 7 0z',
-  pen: 'M15 66c2-14 7-18 9-10s6 6 10-8',
-  rect: 'M15 50h18v15h-18z',
-  ellipse: 'M24 49a9.5 8.5 0 1 0 .1 0z',
-  arrow: 'M16 66l16-16M21 49h12v12',
+const GLYPHS: Record<Tool, string> = {
+  select: 'M6 4l0 15 4.2-3.8 2.8 6 2.6-1.2-2.8-5.9 5.4-.3z',
+  pen: 'M4 19c1.5-9 4.5-12 6-6s4 5 6.5-4.5s2.5-3 3.5-2.5',
+  rect: 'M5 6.5h14v11h-14z',
+  ellipse: 'M12 5.5c4.400 0 8 2.900 8 6.5s-3.600 6.5-8 6.5-8-2.900-8-6.5 3.600-6.5 8-6.5z',
+  arrow: 'M5 19l14-14M9 5h10v10',
+  eraser: 'M8.5 19.5l-4.5-4.5 10-10 6 6-8.5 8.5zM9.5 9.5l6 6M11.5 19.5h8.5',
 };
 
-/** A marker standing in the tray. Its tip and collar take the current ink. */
-function Marker({ tool }: { tool: Tool }) {
-  if (tool === 'eraser') {
-    return (
-      <svg viewBox="0 0 48 100" aria-hidden="true">
-        <rect className="felt" x="7" y="34" width="34" height="14" rx="3" />
-        <path className="eraser-body" d="M6 46h36v54H6z" />
-        <path className="eraser-grip" d="M13 62h22M13 70h22" />
-      </svg>
-    );
-  }
+function Glyph({ tool }: { tool: Tool }) {
   return (
-    <svg viewBox="0 0 48 100" aria-hidden="true">
-      <path className="tip" d={tool === 'select' ? 'M19 22a5 7 0 0 1 10 0z' : 'M20 22v-9l8-7v16z'} />
-      <path className="neck" d="M16 22h16l3 10H13z" />
-      <rect className="barrel" x="9" y="32" width="30" height="80" rx="4" />
-      <rect className="collar" x="9" y="34" width="30" height="7" />
-      <path className="shine" d="M14 45v55" />
-      <path className="glyph" d={GLYPHS[tool]} />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={GLYPHS[tool]} />
     </svg>
   );
 }
@@ -62,7 +48,7 @@ export function Tray(props: {
             aria-keyshortcuts={key}
             onClick={() => props.onTool(tool)}
           >
-            <Marker tool={tool} />
+            <Glyph tool={tool} />
             <span className="tip-label" aria-hidden="true">
               {label} <kbd>{key}</kbd>
             </span>

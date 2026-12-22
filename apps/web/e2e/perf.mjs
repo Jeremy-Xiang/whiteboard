@@ -67,6 +67,14 @@ await frames('erase drag', async () => {
   await page.mouse.up();
 });
 await page.keyboard.press('Control+z');
+await page.keyboard.press('p');
+await frames('pen drag (long stroke)', async () => {
+  await page.mouse.move(200, 300);
+  await page.mouse.down();
+  for (let i = 0; i < 120; i++) await page.mouse.move(200 + i * 8, 300 + Math.sin(i / 6) * 120);
+  await page.mouse.up();
+});
+await page.keyboard.press('Control+z');
 await page.keyboard.press('v');
 await frames('idle with two moving peers', () => page.waitForTimeout(1500));
 await browser.close();

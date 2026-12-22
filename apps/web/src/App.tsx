@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Stage, type StageSettings, type Tool } from './canvas/stage';
 import { loadIdentity, openSession, recall, remember, type Session } from './session';
 import type { Theme } from './theme';
+import { Invite } from './ui/Invite';
 import { TOOLS, Tray } from './ui/Tray';
 import { TopBar } from './ui/TopBar';
 
@@ -70,6 +71,7 @@ function BoardView({ session, identity, onIdentity }: { session: Session; identi
   const [notice, setNotice] = useState('');
 
   const host = useRef<HTMLElement>(null);
+  const field = useRef<HTMLCanvasElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage>(null);
@@ -78,7 +80,7 @@ function BoardView({ session, identity, onIdentity }: { session: Session; identi
   settingsRef.current = settings;
 
   useEffect(() => {
-    const next = new Stage(host.current!, base.current!, top.current!, board, settingsRef.current, {
+    const next = new Stage(host.current!, field.current!, base.current!, top.current!, board, settingsRef.current, {
       zoom: setZoom,
       notice: setNotice,
     });
@@ -133,6 +135,7 @@ function BoardView({ session, identity, onIdentity }: { session: Session; identi
   return (
     <div className="app" style={{ '--pen': `var(--ink-${color})` } as React.CSSProperties}>
       <main className="board" ref={host} aria-label="Drawing canvas">
+        <canvas ref={field} className="field" />
         <canvas ref={base} />
         <canvas ref={top} />
       </main>
@@ -150,10 +153,7 @@ function BoardView({ session, identity, onIdentity }: { session: Session; identi
       />
 
       {shapes.length === 0 && !peers.some((p) => p.draft) && (
-        <p className="invite">
-          Draw anywhere.
-          <span>Share the link and watch each other's ink appear.</span>
-        </p>
+        <Invite />
       )}
 
       <div className="history card" role="group" aria-label="History">
