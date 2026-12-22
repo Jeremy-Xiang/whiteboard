@@ -221,7 +221,7 @@ async function runStep({ rooms, clients, strokesPerSecond }: Step) {
   };
   const reasons = [
     !connected && 'not all clients connected',
-    (result.stroke.p95 ?? Infinity) > SLOW_MS && 'slow strokes',
+    expectedStrokes > 0 && (result.stroke.p95 ?? Infinity) > SLOW_MS && 'slow strokes',
     (result.cursor.p95 ?? Infinity) > SLOW_MS && 'slow cursors',
     result.stroke.delivered < expectedStrokes && 'lost stroke deliveries',
     result.cursor.delivered < expectedCursors && 'lost cursor deliveries',

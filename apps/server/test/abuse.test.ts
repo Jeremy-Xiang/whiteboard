@@ -76,12 +76,14 @@ describe('presence rate', () => {
     const id = board();
     const a = await RawClient.open(id, 'a');
     const b = await RawClient.open(id, 'b');
-    const sent = 50;
-    for (let i = 0; i < sent; i++) a.send(move(i));
+    // Two clumps a second apart stay inside the general limit but not this one.
+    for (let i = 0; i < 50; i++) a.send(move(i));
+    await sleep(1000);
+    for (let i = 50; i < 100; i++) a.send(move(i));
     await sleep(200);
     const relayed = b.ofType('presence').length;
     expect(relayed).toBeGreaterThanOrEqual(LIMITS.serverPresenceBurst);
-    expect(relayed).toBeLessThan(sent - 10);
+    expect(relayed).toBeLessThan(90);
     expect(a.closed).toBeNull();
     // Document changes are unaffected.
     a.set('x', 1);

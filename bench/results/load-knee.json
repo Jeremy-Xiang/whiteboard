@@ -1,0 +1,155 @@
+{
+  "environment": {
+    "date": "2026-12-22T22:44:58.232Z",
+    "commit": "1ca177c1fb6c7364d2b15cbf0d04f1a11eb4afa0",
+    "uncommittedChanges": false,
+    "cpu": "2 x Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "ramGiB": 7.8,
+    "os": "linux 6.18.44-fc-v4990",
+    "node": "v22.23.5",
+    "command": "npm run load -- --only 16x8x0.5,16x8x0.5,12x8x0.5,16x8x0.02 --name load-knee",
+    "loadAverage1mAtStart": 1.17
+  },
+  "ramps": [
+    {
+      "name": "Chosen steps",
+      "results": [
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 3584,
+            "delivered": 3584,
+            "p50": 1957.8,
+            "p95": 5312.8,
+            "p99": 5705.8
+          },
+          "cursor": {
+            "expected": 88557,
+            "delivered": 78106,
+            "p50": 1784.1,
+            "p95": 5124.2,
+            "p99": 5700.1
+          },
+          "storedStrokes": 512,
+          "strokesSent": 512,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.74,
+            "wrangler": 0.01,
+            "generator": 0.35
+          },
+          "generatorLoopDelayP99Ms": 12.1,
+          "degraded": [
+            "slow strokes",
+            "slow cursors",
+            "lost cursor deliveries"
+          ]
+        },
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 3584,
+            "delivered": 3584,
+            "p50": 2981.4,
+            "p95": 5710.9,
+            "p99": 5900.8
+          },
+          "cursor": {
+            "expected": 88452,
+            "delivered": 73395,
+            "p50": 2127.3,
+            "p95": 5646.2,
+            "p99": 6122.6
+          },
+          "storedStrokes": 512,
+          "strokesSent": 512,
+          "slowestJoinMs": 40,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.72,
+            "wrangler": 0.01,
+            "generator": 0.33
+          },
+          "generatorLoopDelayP99Ms": 11.8,
+          "degraded": [
+            "slow strokes",
+            "slow cursors",
+            "lost cursor deliveries"
+          ]
+        },
+        {
+          "rooms": 12,
+          "clients": 8,
+          "strokesPerSecond": 0.5,
+          "stroke": {
+            "expected": 2688,
+            "delivered": 2688,
+            "p50": 1041.5,
+            "p95": 1279.9,
+            "p99": 1454.9
+          },
+          "cursor": {
+            "expected": 66416,
+            "delivered": 66416,
+            "p50": 435.7,
+            "p95": 1674.9,
+            "p99": 1904.6
+          },
+          "storedStrokes": 384,
+          "strokesSent": 384,
+          "slowestJoinMs": 22,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.75,
+            "wrangler": 0.01,
+            "generator": 0.32
+          },
+          "generatorLoopDelayP99Ms": 12.2,
+          "degraded": [
+            "slow strokes",
+            "slow cursors"
+          ]
+        },
+        {
+          "rooms": 16,
+          "clients": 8,
+          "strokesPerSecond": 0.02,
+          "stroke": {
+            "expected": 0,
+            "delivered": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "cursor": {
+            "expected": 88564,
+            "delivered": 80318,
+            "p50": 1445.9,
+            "p95": 4772.2,
+            "p99": 5305.1
+          },
+          "storedStrokes": 0,
+          "strokesSent": 0,
+          "slowestJoinMs": 21,
+          "unexpectedCloses": 0,
+          "cpuCores": {
+            "workerd": 0.74,
+            "wrangler": 0.01,
+            "generator": 0.29
+          },
+          "generatorLoopDelayP99Ms": 11.4,
+          "degraded": [
+            "slow strokes",
+            "slow cursors",
+            "lost cursor deliveries"
+          ]
+        }
+      ]
+    }
+  ]
+}

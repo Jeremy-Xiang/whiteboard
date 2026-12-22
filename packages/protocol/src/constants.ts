@@ -24,7 +24,8 @@ export const LIMITS = {
   serverBurst: 60,
   /** Cursor and draft frames relayed per socket. Extra ones are dropped, not punished. */
   serverPresencePerSecond: 15,
-  serverPresenceBurst: 30,
+  /** Same as serverBurst: a backlog delivered in one clump must not lose cursors. */
+  serverPresenceBurst: 60,
   /** Sync step 1 per socket. Each reply can be the whole board; a client needs one. */
   serverStateRequestBurst: 4,
   serverStateRequestsPerSecond: 0.1,
